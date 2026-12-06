@@ -14,4 +14,8 @@ public class WantedItem : Item
     {
         return _priority;
     }
+    public HaveItem ToHaveItem()
+    {
+        throw new NotImplementedException();
+    }
 }
