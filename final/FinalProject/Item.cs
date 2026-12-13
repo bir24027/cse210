@@ -12,9 +12,9 @@ public abstract class Item
     public Item(string saveString)
     {
         List<string> saveData= saveString.Split("|").ToList();
-        _name=saveData[2];
-        _cost=float.Parse(saveData[3]);
-        _type=saveData[1];
+        _name = saveData[2];
+        _cost = float.Parse(saveData[3]);
+        _type = saveData[1];
     }
     public float GetCost()
     {

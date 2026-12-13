@@ -1,10 +1,10 @@
 public class UserData
 {
-    private List <Transaction> _transactionList= new List<Transaction>();
-    private float _balance=0;
-    private WantedList _wantList= new WantedList();
-    private HaveList _haveList= new HaveList();
-    private Budget _budget= new Budget();
+    private List <Transaction> _transactionList = new List<Transaction>();
+    private float _balance = 0;
+    private WantedList _wantList =  new WantedList();
+    private HaveList _haveList = new HaveList();
+    private Budget _budget = new Budget();
     public UserData()
     {
         
@@ -13,26 +13,26 @@ public class UserData
     {
         foreach (string line in saveData)
         {
-            string[] data= line.Split("^");
-            if(data[0].Split("|")[0]=="ItemList")
+            string[] data = line.Split("^");
+            if(data[0].Split("|")[0] == "ItemList")
             {
-                string [] itemListData= data[0].Split("|");
-                if (itemListData[1]=="Want")
+                string [] itemListData = data[0].Split("|");
+                if (itemListData[1] == "Want")
                 {
 
                     _wantList=new WantedList(data); 
                 }
-                else if(itemListData[1]=="Have")
+                else if(itemListData[1] == "Have")
                 {
-                    _haveList= new HaveList(data);
+                    _haveList = new HaveList(data);
                 }
             }
-            else if(data[0]=="Transactions")
+            else if(data[0] == "Transactions")
             {
-                List<string>savedTransactions= new List<string>();
+                List<string>savedTransactions = new List<string>();
                 foreach (string transactionData in data)
                 {
-                    if(transactionData=="Transactions")
+                    if(transactionData == "Transactions")
                     {
                         
                     }
@@ -43,29 +43,29 @@ public class UserData
                 }
 
             }
-            else if(data[0]=="Budget")
+            else if(data[0] == "Budget")
             {
                 _budget= new Budget(line);
             }
-            else if(data[0]=="Balance")
+            else if(data[0] == "Balance")
             {
-                _balance=float.Parse(data[1]);
+                _balance = float.Parse(data[1]);
             }
         }
     }
     public string GetSaveString()
     {
-        string saveString=$"";
-        string transactionsString= "Transactions";
+        string saveString = $"";
+        string transactionsString = "Transactions";
         foreach (Transaction transaction in _transactionList)
         {
-            transactionsString+=$"^{transaction.GetSaveString()}";
+            transactionsString += $"^{transaction.GetSaveString()}";
         }
-            saveString+=$"{_wantList.GetSaveString()}\n";
-            saveString+=$"{_haveList.GetSaveString()}\n";
-            saveString+=$"{_budget.GetSaveString()}\n";
-            saveString+=$"{transactionsString}\n";
-            saveString+=$"Balance^{_balance}";
+            saveString += $"{_wantList.GetSaveString()}\n";
+            saveString += $"{_haveList.GetSaveString()}\n";
+            saveString += $"{_budget.GetSaveString()}\n";
+            saveString += $"{transactionsString}\n";
+            saveString += $"Balance^{_balance}";
 
         return saveString;
     }
@@ -75,7 +75,7 @@ public class UserData
     }
     public float GetSpendableBalance()
     {
-        float spendableBalance=_balance-_budget.GetRemainingExpenses();
+        float spendableBalance = _balance-_budget.GetRemainingExpenses();
 
         return spendableBalance;
     }
@@ -115,11 +115,11 @@ public class UserData
         _transactionList.Add(transaction);
         if (transaction.GetTransactionType())
         {
-            _balance+=transaction.GetAmount();
+            _balance += transaction.GetAmount();
         }
         else
         {
-           _balance-=transaction.GetAmount(); 
+           _balance -= transaction.GetAmount(); 
         }
         if (_budget.GetBudgetCategories().Contains(transaction.GetBudgetCategory()))
         {

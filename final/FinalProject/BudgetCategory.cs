@@ -6,22 +6,22 @@ public class BudgetCategory
     private DateTime _lastReset;
     public BudgetCategory(string name, float amount)
     {
-        _name=name;
-        _monthlyAmount=amount;
+        _name = name;
+        _monthlyAmount = amount;
         _lastReset=DateTime.Now;
     }
     public BudgetCategory(string saveString)
     {
-        List<string> saveData= saveString.Split("|").ToList();
-        _name=saveData[1];
-        _monthlyAmount=float.Parse(saveData[2]);
-        _currentAmountPaid=float.Parse(saveData[3]);
-        _lastReset=DateTime.Parse(saveData[4]);
-        DateTime today= DateTime.Now;
-        if (today.Month!=_lastReset.Month)
+        List<string> saveData = saveString.Split("|").ToList();
+        _name = saveData[1];
+        _monthlyAmount = float.Parse(saveData[2]);
+        _currentAmountPaid = float.Parse(saveData[3]);
+        _lastReset = DateTime.Parse(saveData[4]);
+        DateTime today = DateTime.Now;
+        if (today.Month != _lastReset.Month)
         {
-            _lastReset=today;
-            _currentAmountPaid=0;
+            _lastReset = today;
+            _currentAmountPaid = 0;
         }
     }
     public string GetName()
@@ -38,7 +38,7 @@ public class BudgetCategory
     }
     public void PayAmount(float payAmount)
     {
-        _currentAmountPaid+=payAmount;
+        _currentAmountPaid += payAmount;
     }
     public ListViewItem GetDisplayVersion()
     {

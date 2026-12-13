@@ -1,6 +1,6 @@
 public abstract class ItemList
 {
-    protected List<Item> _itemList= new List<Item>();
+    protected List<Item> _itemList = new List<Item>();
     private string _type;
     public ItemList(string type)
     {
@@ -12,12 +12,12 @@ public abstract class ItemList
         {
             if (! item.Contains("ItemList"))
             {
-            string [] itemData=item.Split("|");
-            if (itemData[1]=="Want")
+            string [] itemData = item.Split("|");
+            if (itemData[1] == "Want")
             {
                 _itemList.Add(new WantedItem(item));
             }
-            else if (itemData[1]=="Have")
+            else if (itemData[1] == "Have")
             {
                 _itemList.Add(new HaveItem(item));
             }
@@ -34,10 +34,10 @@ public abstract class ItemList
     }
     public virtual string GetSaveString()
     {
-        string saveString=$"ItemList|{_type}";
+        string saveString = $"ItemList|{_type}";
         foreach (Item item in _itemList)
         {
-            saveString+=$"^{item.GetSaveString()}";
+            saveString += $"^{item.GetSaveString()}";
         }
 
         return saveString;

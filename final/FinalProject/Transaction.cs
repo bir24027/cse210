@@ -56,16 +56,16 @@ public class Transaction
         string displayAmount;
         if (_amount<0)
         {
-            displayAmount=$"-${_amount/-1}";
+            displayAmount = $"-${_amount/-1}";
         }
         else
         {
-            displayAmount=$"${_amount}";
+            displayAmount = $"${_amount}";
         }
-        string categoryName=_budgetCategory.GetName();
-        if (categoryName=="Payment")
+        string categoryName = _budgetCategory.GetName();
+        if (categoryName == "Payment")
         {
-            categoryName="Income";
+            categoryName = "Income";
         }
 
         return new ListViewItem(new [] {_name, _memo, displayAmount,categoryName});

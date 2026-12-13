@@ -14,7 +14,7 @@ public class WantedList:ItemList
 
     public List<Item> GetAffordableItems(float currentBalance)
     {
-        List<Item> itemsAffordable=new List<Item>();
+        List<Item> itemsAffordable = new List<Item>();
         foreach(Item item in _itemList)
         {
             if (item.GetCost()<currentBalance)
@@ -32,15 +32,15 @@ public class WantedList:ItemList
     {
         foreach (WantedItem item in _itemList)
         {
-            if (item.GetName()==name)
+            if (item.GetName() == name)
             {
                 return item;
             }
         }
-        string availableItems="";
+        string availableItems = "";
         foreach (WantedItem item in _itemList)
         {
-            availableItems+=$"{item.GetName()},";
+            availableItems += $"{item.GetName()},";
         }
         throw new Exception($"Item not found: '{name}'. Avaliable items: {availableItems}");
     }

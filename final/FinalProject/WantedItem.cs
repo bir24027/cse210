@@ -3,12 +3,12 @@ public class WantedItem : Item
     private bool _priority;
     public WantedItem(string name, float cost, bool priority):base(name,cost,"Want")
     {
-        _priority=priority;
+        _priority = priority;
     }
     public WantedItem(string saveString):base(saveString)
     {
-        List<string> saveData= saveString.Split("|").ToList();
-        _priority=bool.Parse(saveData[4]);
+        List<string> saveData = saveString.Split("|").ToList();
+        _priority = bool.Parse(saveData[4]);
     }
 
     public override string GetSaveString()
@@ -28,11 +28,11 @@ public class WantedItem : Item
         string priority;
         if (GetPriority())
         {
-            priority="High";
+            priority = "High";
         }
         else
         {
-            priority="Low";
+            priority = "Low";
         }
         return new ListViewItem(new [] {GetName(),$"${GetCost().ToString("N")}",priority});
     }

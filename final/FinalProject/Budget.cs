@@ -15,7 +15,7 @@ public class Budget
         string [] saveData= saveString.Split("^");
         foreach (string category in saveData)
         {
-           if (category=="Budget")
+           if (category == "Budget")
             {
                 
             } 
@@ -31,10 +31,10 @@ public class Budget
     }
     public float GetRemainingExpenses()
     {
-        float remainingBalance=0;
+        float remainingBalance = 0;
         foreach (BudgetCategory category in GetBudgetCategories())
         {
-            if (category.GetName()!="Payment"&&category.GetName()!="Uncategorized")
+            if (category.GetName() != "Payment"&&category.GetName()!="Uncategorized")
             {
                 remainingBalance+=category.GetRemainingExpense();
             }
@@ -47,10 +47,10 @@ public class Budget
     }
     public string GetSaveString()
     {
-        string saveString="Budget";
+        string saveString = "Budget";
         foreach (BudgetCategory category in _budgetCategories)
         {
-            saveString+=$"^{category.GetSaveString()}";
+            saveString += $"^{category.GetSaveString()}";
         }
         return saveString;
     }
@@ -62,7 +62,7 @@ public class Budget
     {
         foreach (BudgetCategory budgetCategory in _budgetCategories)
         {
-            if (budgetCategory.GetName()==categoryName)
+            if (budgetCategory.GetName() == categoryName)
             {
                 return budgetCategory;
             }
