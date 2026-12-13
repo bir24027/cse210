@@ -1,25 +1,31 @@
+using Microsoft.VisualBasic.ApplicationServices;
+
 public class FileManager
 {
     public FileManager()
     {
         
     }
-    public void Save()
+    public void Save(string saveLocation,UserData userData)
     {
-        throw new NotImplementedException();    
+        string saveData= userData.GetSaveString();
+        using (StreamWriter saveFile= new StreamWriter(saveLocation))
+        {
+            saveFile.Write(saveData);
+        } 
     }
-    public UserData Load()
+    public UserData Load(string loadLocation)
     {
-        throw new NotImplementedException();
+        string [] saveData= File.ReadAllLines(loadLocation);
+        UserData userData= new UserData(saveData);
+        return userData;
+
     }
-    public static string FileLoadDialog()
+    public string GetFilter()
     {
-        throw new NotImplementedException();
+        return "Text Files (*.txt)|*.txt|All Files (*.*)|*.*";
     }
-    public static string FileSaveDialog()
-    {
-        throw new NotImplementedException();
-    }
+
 
 
 }

@@ -1,33 +1,52 @@
+
+
 public class WantedList:ItemList
 {
-    public WantedList()
+    public WantedList():base("Want")
     {
         
     }
-    public override List<Item> GetItemList()
+    public WantedList(string [] saveData):base(saveData)
     {
-        throw new NotImplementedException();
+        
     }
-    public override string GetSaveString()
+
+
+    public List<Item> GetAffordableItems(float currentBalance)
     {
-        throw new NotImplementedException();
-    }
-    public List<Item> GetAffordableItems()
-    {
-        throw new NotImplementedException();
+        List<Item> itemsAffordable=new List<Item>();
+        foreach(Item item in _itemList)
+        {
+            if (item.GetCost()<currentBalance)
+            {
+                itemsAffordable.Add(item);
+            }
+        }
+        return itemsAffordable;
     }
     public ListViewItem GetDisplayVersion(WantedItem item)
     {
-        string priority;
-        if (item.GetPriority())
+        return item.GetDisplayVersion();
+    }
+    public WantedItem FindItem(string name)
+    {
+        foreach (WantedItem item in _itemList)
         {
-            priority="High";
+            if (item.GetName()==name)
+            {
+                return item;
+            }
         }
-        else
+        string availableItems="";
+        foreach (WantedItem item in _itemList)
         {
-            priority="Low";
+            availableItems+=$"{item.GetName()},";
         }
-        return new ListViewItem(new [] {item.GetName(),$"${item.GetCost().ToString("N")}",priority});
+        throw new Exception($"Item not found: '{name}'. Avaliable items: {availableItems}");
+    }
+    public void Remove(WantedItem item)
+    {
+        _itemList.Remove(item);
     }
 
 }

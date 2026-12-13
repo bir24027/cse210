@@ -9,13 +9,75 @@ public class UserData
     {
         
     }
+    public UserData(string[] saveData)
+    {
+        foreach (string line in saveData)
+        {
+            string[] data= line.Split("^");
+            if(data[0].Split("|")[0]=="ItemList")
+            {
+                string [] itemListData= data[0].Split("|");
+                if (itemListData[1]=="Want")
+                {
+
+                    _wantList=new WantedList(data); 
+                }
+                else if(itemListData[1]=="Have")
+                {
+                    _haveList= new HaveList(data);
+                }
+            }
+            else if(data[0]=="Transactions")
+            {
+                List<string>savedTransactions= new List<string>();
+                foreach (string transactionData in data)
+                {
+                    if(transactionData=="Transactions")
+                    {
+                        
+                    }
+                    else
+                    {
+                        _transactionList.Add(new Transaction(transactionData,_budget));
+                    }
+                }
+
+            }
+            else if(data[0]=="Budget")
+            {
+                _budget= new Budget(line);
+            }
+            else if(data[0]=="Balance")
+            {
+                _balance=float.Parse(data[1]);
+            }
+        }
+    }
+    public string GetSaveString()
+    {
+        string saveString=$"";
+        string transactionsString= "Transactions";
+        foreach (Transaction transaction in _transactionList)
+        {
+            transactionsString+=$"^{transaction.GetSaveString()}";
+        }
+            saveString+=$"{_wantList.GetSaveString()}\n";
+            saveString+=$"{_haveList.GetSaveString()}\n";
+            saveString+=$"{_budget.GetSaveString()}\n";
+            saveString+=$"{transactionsString}\n";
+            saveString+=$"Balance^{_balance}";
+
+        return saveString;
+    }
     public float GetCurrentBalance()
     {
         return _balance;
     }
     public float GetSpendableBalance()
     {
-        throw new NotImplementedException();
+        float spendableBalance=_balance-_budget.GetRemainingExpenses();
+
+        return spendableBalance;
     }
     public Budget GetBudget()
     {
@@ -32,10 +94,6 @@ public class UserData
     public List<Transaction> GetTransactionList()
     {
         return _transactionList;
-    }
-    public string GetSaveString()
-    {
-        throw new NotImplementedException();
     }
 
     public ListViewItem AddWantItem(WantedItem item)
@@ -63,10 +121,26 @@ public class UserData
         {
            _balance-=transaction.GetAmount(); 
         }
+        if (_budget.GetBudgetCategories().Contains(transaction.GetBudgetCategory()))
+        {
+            _budget.PayForBudgetItem(transaction.GetBudgetCategory(),transaction.GetAmount());
+        }
         return transaction.GetDisplayVersion();
     }
     public void AddBudgetCategory(BudgetCategory budgetCategory)
     {
         _budget.AddCategory(budgetCategory);
+    }
+    public List<Item> GetAffordableWantedItems()
+    {
+        return _wantList.GetAffordableItems(GetSpendableBalance());
+    }
+    public WantedItem FindWantItemByName(string name)
+    {
+       return  _wantList.FindItem(name);
+    }
+    public void RemoveWantItem(WantedItem item)
+    {
+        _wantList.Remove(item);
     }
 }

@@ -1,21 +1,22 @@
 public class HaveList:ItemList
 {
-    public HaveList()
+    public HaveList():base("Have")
     {
         
     }
-    public override List<Item> GetItemList()
+    public HaveList(string[] saveData):base(saveData)
     {
-        throw new NotImplementedException();
+        
     }
-    public override string GetSaveString()
-    {
-        throw new NotImplementedException();
-    }
-        public ListViewItem GetDisplayVersion(HaveItem item)
+
+    public ListViewItem GetDisplayVersion(HaveItem item)
     {
 
-        return new ListViewItem(new [] {item.GetName(),$"${item.GetCost().ToString("N")}"});
+        return item.GetDisplayVersion();
+    }
+    public Item GetMostRecentlyObtainedItem()
+    {
+        throw new NotImplementedException();
     }
 
 }

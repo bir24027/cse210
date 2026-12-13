@@ -1,5 +1,7 @@
 using System.CodeDom;
+using System.Net;
 using System.Transactions;
+using System.Xml;
 
 public class UI:Form
 {
@@ -14,31 +16,34 @@ public class UI:Form
     private ComboBox _objectTypeSelector= new ComboBox();
     private ComboBox _itemTypeSelector= new ComboBox();
     private ComboBox _typeSelector= new ComboBox();
-    private ComboBox _transactionTypeSelector=new ComboBox();
+    private string _transactionType="Withdrawl";
+    private CheckBox _affordableItems=new CheckBox();
     private ComboBox _budgetCategorySelector= new ComboBox();
     private ComboBox _prioritySelector= new ComboBox();
     private TextBox _nameEntry= new TextBox();
     private TextBox _memoEntry= new TextBox();
+    private Label _costLabel= new Label();
     private NumericUpDown _costEntry= new NumericUpDown();
     private Button _submitButton= new Button();
     private FileManager _fileManager= new FileManager();
     private Button _saveButton= new Button();
     private Button _loadButton= new Button();
     private TableLayoutPanel _windowLayout= new TableLayoutPanel();
+    private Button _toHaveItem=new Button();
+    private Exception _criticalException= new Exception("The app encountered an unrecoverable error.");
+    private Label _affordableLabel= new Label();
     public UI()
     {
+
         Text="Asset Manager";
         Size=new Size(1000,600);
-        AutoSize=false;
         StartPosition=FormStartPosition.CenterScreen;
-        
         _windowLayout.Dock=DockStyle.Fill;
         _windowLayout.AutoSize=false;
         _windowLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         _windowLayout.GrowStyle=TableLayoutPanelGrowStyle.AddRows;
         _windowLayout.AutoSize=true;
         _windowLayout.AutoSizeMode=AutoSizeMode.GrowAndShrink;
-        
         _titleLabel.Dock=DockStyle.Fill;
         _titleLabel.AutoSize=true;
         _titleLabel.Text="Asset Manager";
@@ -86,8 +91,10 @@ public class UI:Form
         _loadButton.Text="Load";
         _loadButton.AutoSize=true;
         _budgetCategorySelector.Dock=DockStyle.Fill;
+        _budgetCategorySelector.SelectedIndexChanged+=SetPaymentType;
         _budgetCategorySelector.DropDownStyle=ComboBoxStyle.DropDownList;
         _budgetCategorySelector.Items.Add("Select a budget category");
+        _budgetCategorySelector.Items.Add("Income");
         _budgetCategorySelector.Items.Add("Uncategorized");
         _budgetCategorySelector.SelectedIndex=0;
         _budgetCategorySelector.SelectedIndexChanged+=Update;
@@ -100,6 +107,8 @@ public class UI:Form
         _prioritySelector.SelectedIndexChanged+=Update;
         _statusLabel.Dock=DockStyle.Fill;
         _statusLabel.TextAlign=ContentAlignment.BottomCenter;
+        _costLabel.Text="Amount in $";
+        _costLabel.Dock=DockStyle.Fill;
         _costEntry.Dock=DockStyle.Fill;
         _costEntry.ValueChanged+=Update;
         _costEntry.DecimalPlaces=2;
@@ -110,22 +119,16 @@ public class UI:Form
         _typeSelector.Items.Add("Transactions");
         _typeSelector.Items.Add("Want List");
         _typeSelector.Items.Add("Have List");
+        _typeSelector.Items.Add("Budget Categories");
         _typeSelector.SelectedIndex=0;
         _typeSelector.SelectedIndexChanged+=ListTypeChange;
         _typeSelector.Dock=DockStyle.Fill;
         _transactionDisplay.Dock=DockStyle.Fill;
-        _transactionTypeSelector.Dock=DockStyle.Fill;
-        _transactionTypeSelector.Items.Add("Choose a transaction type");
-        _transactionTypeSelector.Items.Add("Deposit");
-        _transactionTypeSelector.Items.Add("Withdrawl");
-        _transactionTypeSelector.SelectedIndex=0;
-        _transactionTypeSelector.DropDownStyle=ComboBoxStyle.DropDownList;
         _haveListDisplay.Dock=DockStyle.Fill;
         _haveListDisplay.View=View.Details;
-        _haveListDisplay.Columns.Add("Name");
-        _haveListDisplay.Columns.Add("Price");
-        _haveListDisplay.Columns[0].Width=_haveListDisplay.ClientSize.Width/2;
-        _haveListDisplay.Columns[1].Width=_haveListDisplay.ClientSize.Width/2;
+        _haveListDisplay.Columns.Add("Name",_haveListDisplay.ClientSize.Width/3);
+        _haveListDisplay.Columns.Add("Price",_haveListDisplay.ClientSize.Width/3);
+        _haveListDisplay.Columns.Add("Aquistion Date",_haveListDisplay.ClientSize.Width/3);
         _wantListDisplay.Columns.Add("Name",_wantListDisplay.ClientSize.Width/3);
         _wantListDisplay.Columns.Add("Price",_wantListDisplay.ClientSize.Width/3);
         _wantListDisplay.Columns.Add("Priority",_wantListDisplay.ClientSize.Width/3);
@@ -138,93 +141,167 @@ public class UI:Form
         _transactionDisplay.Columns.Add("Name",_transactionDisplay.ClientSize.Width/4);
         _transactionDisplay.Columns.Add("Memo",_transactionDisplay.ClientSize.Width/4);
         _transactionDisplay.Columns.Add("Amount",_transactionDisplay.ClientSize.Width/4);
+        _costLabel.Visible=false;
         _transactionDisplay.Columns.Add("Budget Category",_transactionDisplay.ClientSize.Width/4);
         _transactionDisplay.FullRowSelect=true;
+        _budgetCategoryDisplay.Dock=DockStyle.Fill;
+        _budgetCategoryDisplay.View=View.Details;
+        _budgetCategoryDisplay.Columns.Add("Name",_budgetCategoryDisplay.ClientSize.Width/5);
+        _budgetCategoryDisplay.Columns.Add("Total Monthly Amount",_budgetCategoryDisplay.ClientSize.Width/5);
+        _budgetCategoryDisplay.Columns.Add("Current Amount Paid",_budgetCategoryDisplay.ClientSize.Width/5);
+        _budgetCategoryDisplay.Columns.Add("Remaining for the Month",_budgetCategoryDisplay.ClientSize.Width/5);
+        _budgetCategoryDisplay.Columns.Add("Last Reset Date",_budgetCategoryDisplay.ClientSize.Width/5);
+        _budgetCategoryDisplay.Visible=false;
         _itemTypeSelector.Visible=false;
         _nameEntry.Visible=false;
         _memoEntry.Visible=false;
         _budgetCategorySelector.Visible=false;
-        _transactionTypeSelector.Visible=false;
         _prioritySelector.Visible=false;
         _costEntry.Visible=false;
         _submitButton.Visible=false;
         _wantListDisplay.Visible=false;
         _haveListDisplay.Visible=false;
-        _windowLayout.Controls.Add(_titleLabel);
-        _windowLayout.Controls.Add(_currentBalanceLabel);
-        _windowLayout.Controls.Add(_objectTypeSelector);
-        _windowLayout.Controls.Add(_itemTypeSelector);
-        _windowLayout.Controls.Add(_nameEntry);
-        _windowLayout.Controls.Add(_memoEntry);
-        _windowLayout.Controls.Add(_budgetCategorySelector);
-        _windowLayout.Controls.Add(_transactionTypeSelector);
-        _windowLayout.Controls.Add(_prioritySelector);
-        _windowLayout.Controls.Add(_costEntry);
-        _windowLayout.Controls.Add(_submitButton);
-        _windowLayout.Controls.Add(_saveButton);
-        _windowLayout.Controls.Add(_loadButton);
-        _windowLayout.Controls.Add(_typeSelector);
-        _windowLayout.Controls.Add(_transactionDisplay);
-        _windowLayout.Controls.Add(_wantListDisplay);
-        _windowLayout.Controls.Add(_haveListDisplay);
-        _windowLayout.Controls.Add(_statusLabel);
+        _toHaveItem.Visible=false;
+        _toHaveItem.Text="Move to Have List";
+        _toHaveItem.Dock=DockStyle.Fill;
+        _toHaveItem.AutoSize=true;
+        _toHaveItem.Enabled=false;
+        _toHaveItem.Click+=ButtonPress;
+        _affordableItems.Click+=ButtonPress;
+        
+        _affordableLabel.Text="Affordable";
+        _affordableLabel.Dock=DockStyle.Fill;
+        _affordableItems.Visible=false;
+        _affordableLabel.Visible=false;
+        _wantListDisplay.SelectedIndexChanged+=WantItemSelected;
+        _windowLayout.Controls.Add(_titleLabel,0,0);
+        _windowLayout.Controls.Add(_currentBalanceLabel,0,1);
+        _windowLayout.Controls.Add(_objectTypeSelector,0,2);
+        _windowLayout.Controls.Add(_itemTypeSelector,0,4);
+        _windowLayout.Controls.Add(_nameEntry,0,3);
+        _windowLayout.Controls.Add(_memoEntry,0,4);
+        _windowLayout.Controls.Add(_budgetCategorySelector,0,5);
+        _windowLayout.Controls.Add(_prioritySelector,0,5);
+        _windowLayout.Controls.Add(_costLabel,0,7);
+        _windowLayout.Controls.Add(_costEntry,0,8);
+        _windowLayout.Controls.Add(_submitButton,0,9);
+        _windowLayout.Controls.Add(_saveButton,0,10);
+        _windowLayout.Controls.Add(_loadButton,0,11);
+        _windowLayout.Controls.Add(_typeSelector,0,12);
+        _windowLayout.Controls.Add(_transactionDisplay,0,13);
+        _windowLayout.Controls.Add(_wantListDisplay,0,13);
+        _windowLayout.Controls.Add(_haveListDisplay,0,13);
+        _windowLayout.Controls.Add(_budgetCategoryDisplay,0,13);
+        _windowLayout.Controls.Add(_affordableLabel,0,14);
+        _windowLayout.Controls.Add(_affordableItems,0,15);
+        _windowLayout.Controls.Add(_toHaveItem,0,16);
+        _windowLayout.Controls.Add(_statusLabel,0,17);
         Controls.Add(_windowLayout);
         AllowTransparency=true;
-        Resize+=new EventHandler(WindowResize);
+        Resize+=WindowResize;
         FeatureManager();
         WindowResize(new object(), new EventArgs());
+        EnforceRules();
 
     }
     private void FeatureManager()
     {
-        _loadButton.Enabled=false;
-        _saveButton.Enabled=false;
+
+    }
+    private void SetPaymentType(object sender, EventArgs e)
+    {
+        if (_budgetCategorySelector.Text=="Payment")
+        {
+            _transactionType="Deposit";
+        }
+        else
+        {
+            _transactionType="Withdrawl";
+        }
     }
     private void WindowResize(object sender, EventArgs args)
     {
         _wantListDisplay.Columns[0].Width=_wantListDisplay.ClientSize.Width/3;
         _wantListDisplay.Columns[1].Width=_wantListDisplay.ClientSize.Width/3;
         _wantListDisplay.Columns[2].Width=_wantListDisplay.ClientSize.Width/3;
-        _haveListDisplay.Columns[0].Width=_haveListDisplay.ClientSize.Width/2;
-        _haveListDisplay.Columns[1].Width=_haveListDisplay.ClientSize.Width/2;
+        _haveListDisplay.Columns[0].Width=_haveListDisplay.ClientSize.Width/3;
+        _haveListDisplay.Columns[1].Width=_haveListDisplay.ClientSize.Width/3;
+        _haveListDisplay.Columns[2].Width=_haveListDisplay.ClientSize.Width/3;
         _transactionDisplay.Columns[0].Width=_transactionDisplay.ClientSize.Width/4;
         _transactionDisplay.Columns[1].Width=_transactionDisplay.ClientSize.Width/4;
         _transactionDisplay.Columns[2].Width=_transactionDisplay.ClientSize.Width/4;
         _transactionDisplay.Columns[3].Width=_transactionDisplay.ClientSize.Width/4;
+        _budgetCategoryDisplay.Columns[0].Width=_budgetCategoryDisplay.ClientSize.Width/5;
+        _budgetCategoryDisplay.Columns[1].Width=_budgetCategoryDisplay.ClientSize.Width/5;
+        _budgetCategoryDisplay.Columns[2].Width=_budgetCategoryDisplay.ClientSize.Width/5;
+        _budgetCategoryDisplay.Columns[3].Width=_budgetCategoryDisplay.ClientSize.Width/5;
+        _budgetCategoryDisplay.Columns[4].Width=_budgetCategoryDisplay.ClientSize.Width/5;
     }
     private void ListTypeChange(object sender, EventArgs args)
     {
-        if (_typeSelector.Text=="Transactions:")
+        if (_typeSelector.Text=="Transactions")
         {
             _transactionDisplay.Visible=true;
             _wantListDisplay.Visible=false;
             _haveListDisplay.Visible=false;
-            _statusLabel.Text="Transactions";
+            _toHaveItem.Visible=false;
+            _budgetCategoryDisplay.Visible=false;
+            _affordableItems.Visible=false;
+            _affordableLabel.Visible=false;
         }
         else if (_typeSelector.Text=="Want List")
         {
             _transactionDisplay.Visible=false;
             _wantListDisplay.Visible=true;
             _haveListDisplay.Visible=false;
-            _statusLabel.Text="Want";
             _wantListDisplay.Columns[0].Width=_wantListDisplay.ClientSize.Width/3;
             _wantListDisplay.Columns[1].Width=_wantListDisplay.ClientSize.Width/3;
             _wantListDisplay.Columns[2].Width=_wantListDisplay.ClientSize.Width/3;
+            _toHaveItem.Visible=true;
+            _budgetCategoryDisplay.Visible=false;
+            _affordableItems.Visible=true;
+            _affordableLabel.Visible=true;
         }
         else if (_typeSelector.Text=="Have List")
         {
             _transactionDisplay.Visible=false;
             _wantListDisplay.Visible=false;
             _haveListDisplay.Visible=true;
-            _statusLabel.Text="Have";
+            _toHaveItem.Visible=false;
+            _budgetCategoryDisplay.Visible=false;
+            _affordableItems.Visible=false;
+            _affordableLabel.Visible=false;
         }
+        else if(_typeSelector.Text=="Budget Categories")
+        {
+            _transactionDisplay.Visible=false;
+            _wantListDisplay.Visible=false;
+            _haveListDisplay.Visible=false;
+            _toHaveItem.Visible=false;
+            _budgetCategoryDisplay.Visible=true;
+            _affordableItems.Visible=false;
+            _affordableLabel.Visible=false;
+            
+        }
+        WindowResize(new object(), new EventArgs());
+
     }
     private void Update(object sender, EventArgs args)
     {
         string type=_objectTypeSelector.Text;
         if (type=="Item")
         {
-            
+        }
+    }
+    private void WantItemSelected(object sender, EventArgs args)
+    {
+        if (_wantListDisplay.SelectedItems.Count>0)
+        {
+            _toHaveItem.Enabled=true;
+        }
+        else
+        {
+            _toHaveItem.Enabled=false;
         }
     }
     private void TypeChange(object sender, EventArgs args)
@@ -240,7 +317,7 @@ public class UI:Form
             _costEntry.Visible=true;
             _budgetCategorySelector.Visible=false;
             _prioritySelector.Visible=false;
-            _transactionTypeSelector.Visible=false;
+            _costLabel.Visible=false;
         }
         else if(selectedItem=="Item")
         {
@@ -251,17 +328,18 @@ public class UI:Form
             _budgetCategorySelector.Visible=false;
             _submitButton.Visible=true;
             _prioritySelector.Visible=false;
-            _transactionTypeSelector.Visible=false;
+            _costLabel.Visible=true;
         }
         else if(selectedItem=="Budget Category")
         {
+            _costLabel.Visible=true;
             _nameEntry.Visible=true;
             _memoEntry.Visible=false;
             _itemTypeSelector.Visible=false;
             _prioritySelector.Visible=false;
             _costEntry.Visible=true;
+            _submitButton.Visible=true;
             _budgetCategorySelector.Visible=false;
-            _transactionTypeSelector.Visible=false;
         }
         else if (selectedItem=="Transaction")
         {
@@ -272,7 +350,7 @@ public class UI:Form
                 _submitButton.Visible=true;
                 _itemTypeSelector.Visible=false;
                 _costEntry.Visible=true;
-                _transactionTypeSelector.Visible=true;
+                _costLabel.Visible=true;
              
              }
         }
@@ -280,9 +358,7 @@ public class UI:Form
     {
         if (_itemTypeSelector.Text=="Want")
         {
-        _submitButton.Visible=false;
         _prioritySelector.Visible=true;
-        _submitButton.Visible=true;
         }
         else
         {
@@ -291,36 +367,70 @@ public class UI:Form
     }
     public void ButtonPress(object sender, EventArgs args)
     {
-        try
+        bool operationCompleted=false;
+        
+        while (!operationCompleted)
         {
-            if (sender==_submitButton)
+            try        
             {
-                Submit();
+                if (sender==_submitButton)
+                {
+                    Submit();
+                }
+                else if (sender==_saveButton)
+                {
+                    SaveData();
+                }
+                else if(sender==_loadButton)
+                {
+                    LoadData();
+                }
+                else if(sender==_toHaveItem)
+                {
+                    WantToHave();
+                }
+                else if(sender ==_affordableItems)
+                {
+                    if (_affordableItems.Checked)
+                    {
+                        ChangeWantList(_userData.GetWantList().GetAffordableItems(_userData.GetSpendableBalance()));
+                    }
+                    else
+                    {
+                        ChangeWantList(_userData.GetWantList().GetItemList());
+                    }
+                }
+                operationCompleted=true;
             }
-            else if (sender==_saveButton)
+            catch (Exception error)
             {
-                SaveData();
+                if (!(error==_criticalException))
+                {
+                    DialogResult result=  MessageBox.Show($"An error has occurred: {error.Message}\n Source:{error.Source}","Error",MessageBoxButtons.AbortRetryIgnore); 
+                    if (result==DialogResult.Abort)
+                    {
+                        throw;
+                    } 
+                    else if(result==DialogResult.Ignore)
+                    {
+                        operationCompleted=true;
+                    }
+                    else if(result==DialogResult.Retry)
+                    {
+                        operationCompleted=false;
+                    }
+
+                }
+                else
+                {
+                    throw;
+                }
             }
-            else if(sender==_loadButton)
-            {
-                LoadData();
-            }
-        }
-        catch (Exception error)
-        {
-            _statusLabel.Text=error.Message;
         }
     }
     public void Submit()
     {
         string type=_objectTypeSelector.Text;
-        _nameEntry.Clear();
-        _memoEntry.Clear();
-        _costEntry.Value=0;
-        _budgetCategorySelector.SelectedIndex=0;
-        _itemTypeSelector.SelectedIndex=0;
-        _objectTypeSelector.SelectedIndex=0;
-        _prioritySelector.SelectedIndex=0;
         if (type=="Item")
         {
 
@@ -341,17 +451,128 @@ public class UI:Form
         {
             CreateBudgetItem();
         }
+        ClearInputs();
     }
 
     public void SaveData()
     {
-        throw new NotImplementedException();
+        using (SaveFileDialog saveDialog = new SaveFileDialog())
+        {
+            saveDialog.Filter=_fileManager.GetFilter();
+            if (saveDialog.ShowDialog(this)==DialogResult.OK)
+            {
+                _fileManager.Save(saveDialog.FileName,_userData);
+            }
+            
+        }
+
+       
     }
     public void LoadData()
     {
-        throw new NotImplementedException();
-    }
+        try
+        {
+            using (OpenFileDialog loadDialog= new OpenFileDialog())
+            {
+                loadDialog.Filter=_fileManager.GetFilter();
+                if (loadDialog.ShowDialog(this)==DialogResult.OK)
+                {
+                    _userData=_fileManager.Load(loadDialog.FileName);
+                }
+            }
+            
+            _wantListDisplay.BeginUpdate();
+            _haveListDisplay.BeginUpdate();
+            _transactionDisplay.BeginUpdate();
+            _budgetCategoryDisplay.BeginUpdate();
+            _budgetCategorySelector.BeginUpdate();
+            ClearAll();
+            foreach (WantedItem wantedItem in _userData.GetWantList().GetItemList())
+            {
+                _wantListDisplay.Items.Add(wantedItem.GetDisplayVersion());
+            }
+            foreach(HaveItem haveItem in _userData.GetHaveList().GetItemList())
+            {
+                _haveListDisplay.Items.Add(haveItem.GetDisplayVersion());
+            }
+            foreach (Transaction transaction in _userData.GetTransactionList())
+            {
+                _transactionDisplay.Items.Add(transaction.GetDisplayVersion());
+            }
+            foreach (BudgetCategory category in _userData.GetBudget().GetBudgetCategories())
+            {
+                if (category.GetName()=="Payment")
+                {
+                    _budgetCategorySelector.Items.Add("Income");
+                }
+                else if (category.GetName()=="Uncategorized")
+                {
+                    
+                }
+                else
+                {
+                    _budgetCategoryDisplay.Items.Add(category.GetDisplayVersion());
+                    _budgetCategorySelector.Items.Add(category.GetName());
+                }
+            }
+            _currentBalanceLabel.Text=$"${_userData.GetCurrentBalance()}";
+            _wantListDisplay.EndUpdate();
+            _haveListDisplay.EndUpdate();
+            _transactionDisplay.EndUpdate();
+            _budgetCategoryDisplay.EndUpdate();
+            _budgetCategorySelector.EndUpdate();
+        }
+        catch (Exception)
+        {
+            throw;
+        }
 
+
+    }
+    public void UpdateBudgetCategoryDisplay()
+    {
+            _budgetCategoryDisplay.BeginUpdate();
+            _budgetCategoryDisplay.Items.Clear();
+            foreach (BudgetCategory category in _userData.GetBudget().GetBudgetCategories())
+            {
+                if (category.GetName()!="Payment"&&category.GetName()!="Uncategorized")
+                _budgetCategoryDisplay.Items.Add(category.GetDisplayVersion());
+            }
+            _budgetCategoryDisplay.EndUpdate();
+    }
+    public void ChangeWantList(List<Item> items)
+    {
+        _wantListDisplay.BeginUpdate();
+        _wantListDisplay.Items.Clear();
+        foreach (Item item in items)
+        {
+            _wantListDisplay.Items.Add(item.GetDisplayVersion());
+        }
+        _wantListDisplay.EndUpdate();
+    }
+    public void ClearInputs()
+    {
+        _nameEntry.Clear();
+        _memoEntry.Clear();
+        _costEntry.Value=0;
+        _budgetCategorySelector.SelectedIndex=0;
+        _itemTypeSelector.SelectedIndex=0;
+        _objectTypeSelector.SelectedIndex=0;
+        _prioritySelector.SelectedIndex=0;
+    }
+    public void ClearLists()
+    {
+        _transactionDisplay.Items.Clear();
+        _wantListDisplay.Items.Clear();
+        _haveListDisplay.Items.Clear();
+        _budgetCategoryDisplay.Items.Clear();
+        _budgetCategorySelector.Items.Clear();
+    }
+    public void ClearAll()
+    {
+        ClearInputs();
+        ClearLists();
+    }
     public void CreateWantItem()
     {
         string name=_nameEntry.Text;
@@ -374,11 +595,19 @@ public class UI:Form
         string name=_nameEntry.Text;
         float price=(float)_costEntry.Value;
         string memo=_memoEntry.Text;
-        bool type=true;
+        bool type=_transactionType=="Deposit";
         BudgetCategory budgetCategory=_userData.GetBudgetCategory(_budgetCategorySelector.Text);
         Transaction transaction=new Transaction(name, price, memo,type,budgetCategory);
         _transactionDisplay.Items.Add(_userData.AddTransaction(transaction));
-        _currentBalanceLabel.Text=$"${_userData.GetCurrentBalance()}";
+        if (_userData.GetCurrentBalance()<0)
+        {
+            _currentBalanceLabel.Text=$"-${_userData.GetCurrentBalance()/-1}";
+        }
+        else
+        {
+            _currentBalanceLabel.Text=$"${_userData.GetCurrentBalance()}";
+        }
+        UpdateBudgetCategoryDisplay();
     }
     public void CreateBudgetItem()
     {
@@ -386,7 +615,40 @@ public class UI:Form
         float price=(float)_costEntry.Value;
         BudgetCategory budgetCategory=new BudgetCategory(name,price);
         _userData.AddBudgetCategory(budgetCategory);
+        _budgetCategoryDisplay.Items.Add(budgetCategory.GetDisplayVersion());
         _budgetCategorySelector.Items.Add(name);
+    }
+    public void EnforceRules()
+    {
+        foreach (Control control in _windowLayout.Controls)
+        {
+            control.KeyPress+=EnforceBlockList;
+        }
+    }
+    public void EnforceBlockList(object sender, KeyPressEventArgs args)
+    {
+        char [] forbiddenChars= new char[]{'|','^'};
+        if (forbiddenChars.Contains(args.KeyChar))
+        {
+            args.Handled=true;
+            _statusLabel.Text=$"{args.KeyChar} is not allowed.";
+        }
+
+    }
+    public void WantToHave()
+    {
+        if (_wantListDisplay.SelectedItems.Count>0)
+        {
+            ListViewItem selectedRow=_wantListDisplay.SelectedItems[0];
+            string name=selectedRow.Text;
+            WantedItem item=_userData.FindWantItemByName(name);
+            _wantListDisplay.Items.Remove(selectedRow);
+            _userData.RemoveWantItem(item);
+            HaveItem newHaveItem= item.ToHaveItem();
+            _haveListDisplay.Items.Add(newHaveItem.GetDisplayVersion());
+            _userData.AddHaveItem(newHaveItem);
+            MessageBox.Show($"Item {name} sucessfully moved.","Want Item Moved",MessageBoxButtons.OK);
+        }
     }
     
 }
